@@ -231,4 +231,4 @@ This scoring heavily rewards **recall** while still penalizing false positives, 
 ## Contributors
 
 - **Rui Xu** — Feature engineering, model architecture, pipeline development
-- **Max** — Stacking ensemble, hyperparameter tuning, threshold optimization
+- **Fay Xiao** — Stacking ensemble, hyperparameter tuning, threshold optimization
