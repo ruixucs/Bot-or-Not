@@ -1,7 +1,6 @@
 # Bot-or-Not: Social Media Bot Detection System
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-orange.svg)](https://scikit-learn.org/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-green.svg)](https://xgboost.readthedocs.io/)
 
@@ -122,7 +121,7 @@ Layer 2 (Meta-Learner):
 ```
 
 - **Custom asymmetric loss** — `W_POS=5.0, W_NEG=2.0` encoding competition scoring directly into the gradient
-- **Hyperparameter optimization** — Optuna (TPE sampler, 200 trials, 3-fold stratified CV)
+- **Hyperparameter optimization** — Optuna (TPE sampler, 60 trials, 3-fold stratified CV)
 
 ### Threshold Optimization
 
