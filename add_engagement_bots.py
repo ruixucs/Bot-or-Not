@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+# coding: utf-8
+"""
+Supplementary Bot Detection — Engagement Farming & Encoding Anomalies
+
+Scans detection results from max.py and catches bots the main model may miss:
+  - Engagement farming (solicitation of likes/retweets/follows)
+  - Hex encoding leaks (LLM generation artifacts)
+  - JSON format leaks (pipeline artifacts)
+"""
 
 import json
 import re
