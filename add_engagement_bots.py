@@ -9,6 +9,7 @@ Scans detection results from max.py and catches bots the main model may miss:
   - JSON format leaks (pipeline artifacts)
 """
 
+import argparse
 import json
 import re
 import os
@@ -400,9 +401,18 @@ def save_ids(filepath, ids):
 # ============================================================
 
 def main():
+    parser = argparse.ArgumentParser(description="Supplementary bot detection scan.")
+    parser.add_argument(
+        "--apply", action="store_true",
+        help="Write new detections to detection files (default: dry run, print only)"
+    )
+    args = parser.parse_args()
+    dry_run = not args.apply
+
+    mode_label = "DRY RUN — print only" if dry_run else "APPLY MODE — will write to files"
     print()
     print("=" * 65)
-    print("  POST-PROCESSING BOT DETECTOR  (DRY RUN — print only)")
+    print(f"  POST-PROCESSING BOT DETECTOR  ({mode_label})")
     print("  Engagement Farming + Hex/Encoding Anomalies")
     print("  Target: Bot_killer_RX detections")
     print("=" * 65)
@@ -460,12 +470,40 @@ def main():
         else:
             print(f"\n  => No new bots found for {lang.upper()}.")
 
-    # --- Final summary (print only, no file writes) ---
+    # --- Final summary ---
     print(f"\n{'=' * 65}")
-    print(f"  DRY RUN COMPLETE")
+    if dry_run:
+        print(f"  DRY RUN COMPLETE")
+    else:
+        print(f"  APPLY COMPLETE")
     print(f"  Total new bots found: {len(all_new_ids)}")
+
     if all_new_ids:
-        print(f"\n  New IDs (not written to file):")
+        if dry_run:
+            print(f"\n  New IDs (not written to file — use --apply to write):")
+        else:
+            # Write new IDs to detection files
+            for lang in ['en', 'fr']:
+                det_file = DETECTION_FILES[lang]
+                existing = load_ids(det_file)
+                lang_new = [uid for uid in all_new_ids
+                            if uid not in set(existing)]
+                if lang_new:
+                    save_ids(det_file, existing + lang_new)
+                    print(f"  [{lang.upper()}] Appended {len(lang_new)} IDs to {det_file}")
+
+            # Update combined detection file
+            all_det = DETECTION_FILES.get("all")
+            if all_det:
+                existing_all = load_ids(all_det)
+                combined_new = [uid for uid in all_new_ids
+                                if uid not in set(existing_all)]
+                if combined_new:
+                    save_ids(all_det, existing_all + combined_new)
+                    print(f"  [ALL] Appended {len(combined_new)} IDs to {all_det}")
+
+            print(f"\n  Written IDs:")
+
         for uid in all_new_ids:
             print(f"    {uid}")
     else:
