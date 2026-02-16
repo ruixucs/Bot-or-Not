@@ -45,8 +45,8 @@ SCORE_FP = -2   # Penalty for flagging a human as bot
 # Model Hyperparameters (defaults — Optuna overrides these)
 # ============================================================
 STACKING = {
-    "n_folds": 3,
-    "optuna_trials": 200,
+    "n_folds": 5,
+    "optuna_trials": 60,
     "loss_w_pos": 5.0,
     "loss_w_neg": 2.0,
 }

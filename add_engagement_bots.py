@@ -417,7 +417,7 @@ def main():
     print("  Target: Bot_killer_RX detections")
     print("=" * 65)
 
-    all_new_ids = []
+    new_ids_by_lang = {'en': [], 'fr': []}
 
     for lang in ['en', 'fr']:
         ds_file = DATASET_FILES[lang]
@@ -466,7 +466,7 @@ def main():
                     print(f"        Sample: \"{s}\"")
                 print()
 
-            all_new_ids.extend(d['uid'] for d in new_bots)
+            new_ids_by_lang[lang].extend(d['uid'] for d in new_bots)
         else:
             print(f"\n  => No new bots found for {lang.upper()}.")
 
@@ -476,18 +476,22 @@ def main():
         print(f"  DRY RUN COMPLETE")
     else:
         print(f"  APPLY COMPLETE")
+    all_new_ids = [uid for ids in new_ids_by_lang.values() for uid in ids]
     print(f"  Total new bots found: {len(all_new_ids)}")
 
     if all_new_ids:
         if dry_run:
             print(f"\n  New IDs (not written to file — use --apply to write):")
         else:
-            # Write new IDs to detection files
+            # Write new IDs to per-language detection files
             for lang in ['en', 'fr']:
+                if not new_ids_by_lang[lang]:
+                    continue
                 det_file = DETECTION_FILES[lang]
                 existing = load_ids(det_file)
-                lang_new = [uid for uid in all_new_ids
-                            if uid not in set(existing)]
+                existing_set = set(existing)
+                lang_new = [uid for uid in new_ids_by_lang[lang]
+                            if uid not in existing_set]
                 if lang_new:
                     save_ids(det_file, existing + lang_new)
                     print(f"  [{lang.upper()}] Appended {len(lang_new)} IDs to {det_file}")
@@ -496,8 +500,9 @@ def main():
             all_det = DETECTION_FILES.get("all")
             if all_det:
                 existing_all = load_ids(all_det)
+                existing_all_set = set(existing_all)
                 combined_new = [uid for uid in all_new_ids
-                                if uid not in set(existing_all)]
+                                if uid not in existing_all_set]
                 if combined_new:
                     save_ids(all_det, existing_all + combined_new)
                     print(f"  [ALL] Appended {len(combined_new)} IDs to {all_det}")
